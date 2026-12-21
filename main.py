@@ -1,4 +1,7 @@
 import json
+import FreeSimpleGUI as sg
+
+sg.theme('dark grey 9')
 
 class rssObject:
     def __init__(self, addPaused, affectedFeeds, assignedCategory, enabled, episodeFilter, ignoreDays,
@@ -43,11 +46,8 @@ class paramsObject:
             self.upload_limit = upload_limit
             self.use_auto_tmm = use_auto_tmm
 
-def jsonCreation():
-    # customizable variables for the user to input
-    nameOfShow = input("Paste the name of the show: ")
-    savePath = input("Paste save path directory: ")
-    mustContain = input("Paste what the show must contain to find it: ")
+def jsonCreation(showName, savePath, mustContain):
+              
     mustNotContain = "*720 | *360 | *480 | *540 | *VRV"
     feeds = ["https://nyaa.si/?page=rss&u=Judas"]
 
@@ -60,16 +60,40 @@ def jsonCreation():
     # formatted json object for the first part of the json output
     jsonString = json.dumps(jsonObject.__dict__)
     jsonDict = json.loads(jsonString)
+
     # add the nested parameters object to the main json object
     jsonDict["torrentParams"] = paramDict
     jsonFormatted = json.dumps(jsonDict, indent=4, sort_keys=True)
 
     # output to our json file
     ourFile = open("rules.json", "w")
-    ourFile.write(f'"{nameOfShow}": ')
+    ourFile.write(f'"{showName}": ')
     ourFile.write(jsonFormatted)
     ourFile.close()
 
 
 if __name__ == '__main__':
-    jsonCreation()
+    layout = [[sg.Text("Enter Name of Show")], [sg.Input(key='-SHOWNAME-')],
+              [sg.Text("Enter Save Path")], [sg.Input(key='-SAVEPATH-')],
+              [sg.Text("Enter Must Contain")], [sg.Input(key='-MUSTCONTAIN-')],
+              [sg.Text(size=(40, 1), key='-OUTPUT-')], [sg.Button('process'), sg.Button('Quit')]]
+     
+    window = sg.Window('RSS Generator', layout, resizable=True, font='Lucida', text_justification='left')
+
+    while True:
+        event, values = window.read()
+
+        # See if user wants to quit or window was closed
+        if event == sg.WINDOW_CLOSED or event == 'Quit':
+            break
+    
+        showName = values['-SHOWNAME-']
+        savePath = values['-SAVEPATH-']
+        mustContain = values['-MUSTCONTAIN-']
+
+        if event == 'process':
+            # call our function to create the csv data and process it to the file
+            jsonCreation(showName, savePath, mustContain)
+
+    # close first window
+    window.close()
