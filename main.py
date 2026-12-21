@@ -1,8 +1,6 @@
 import json
 import FreeSimpleGUI as sg
 
-sg.theme('dark grey 9')
-
 class rssObject:
     def __init__(self, addPaused, affectedFeeds, assignedCategory, enabled, episodeFilter, ignoreDays,
                  lastMatch, mustContain, mustNotContain, previouslyMatchedEpisodes, priority, savePath, smartFilter,
@@ -73,6 +71,7 @@ def jsonCreation(showName, savePath, mustContain):
 
 
 if __name__ == '__main__':
+    sg.theme('dark grey 9')
     layout = [[sg.Text("Enter Name of Show")], [sg.Input(key='-SHOWNAME-')],
               [sg.Text("Enter Save Path")], [sg.Input(key='-SAVEPATH-')],
               [sg.Text("Enter Must Contain")], [sg.Input(key='-MUSTCONTAIN-')],
