@@ -1,11 +1,9 @@
 import json
-from pip._vendor.distlib.compat import raw_input
-
 
 class rssObject:
     def __init__(self, addPaused, affectedFeeds, assignedCategory, enabled, episodeFilter, ignoreDays,
-                 lastMatch, mustContain, mustNotContain, previouslyMatchedEpisodes, savePath, smartFilter,
-                 torrentContentLayout, useRegex):
+                 lastMatch, mustContain, mustNotContain, previouslyMatchedEpisodes, priority, savePath, smartFilter,
+                 torrentContentLayout, torrentParams, useRegex):
         self.addPaused = addPaused
         self.affectedFeeds = affectedFeeds
         self.assignedCategory = assignedCategory
@@ -16,25 +14,59 @@ class rssObject:
         self.mustContain = mustContain
         self.mustNotContain = mustNotContain
         self.previouslyMatchedEpisodes = previouslyMatchedEpisodes
+        self.priority = priority
         self.savePath = savePath
         self.smartFilter = smartFilter
         self.torrentContentLayout = torrentContentLayout
+        self.torrentParams = torrentParams
         self.useRegex = useRegex
 
+class paramsObject:
+    def __init__(self, category, download_limit, download_path, inactive_seeding_time_limit, operating_mode, ratio_limit,
+                 save_path, seed_mode, seeding_time_limit, share_limit_action, share_limits_mode, ssl_certificate,
+                 ssl_dh_params, ssl_private_key, tags, upload_limit, use_auto_tmm):
+            self.category = category
+            self.download_limit = download_limit
+            self.download_path = download_path
+            self.inactive_seeding_time_limit = inactive_seeding_time_limit
+            self.operating_mode = operating_mode
+            self.ratio_limit = ratio_limit
+            self.save_path = save_path
+            self.seed_mode = seed_mode
+            self.seeding_time_limit = seeding_time_limit
+            self.share_limit_action = share_limit_action
+            self.share_limits_mode = share_limits_mode
+            self.ssl_certificate = ssl_certificate
+            self.ssl_dh_params = ssl_dh_params
+            self.ssl_private_key = ssl_private_key
+            self.tags = tags
+            self.upload_limit = upload_limit
+            self.use_auto_tmm = use_auto_tmm
 
 def jsonCreation():
-    nameOfShow = raw_input("Paste the name of the show: ")
-    savePath = raw_input("Paste save path directory: ")
-    mustContain = raw_input("Paste what the show must contain to find it: ")
-    feeds = [""]
-    jsonObject = rssObject(None, feeds, "Anime", True, "", 0, "", mustContain, "*720 | *360 | *480 | *540 | *VRV", [],
-                             savePath, False, None, False)
+    # customizable variables for the user to input
+    nameOfShow = input("Paste the name of the show: ")
+    savePath = input("Paste save path directory: ")
+    mustContain = input("Paste what the show must contain to find it: ")
+    mustNotContain = "*720 | *360 | *480 | *540 | *VRV"
+    feeds = ["https://nyaa.si/?page=rss&u=Judas"]
+
+    paramObject = paramsObject("Anime", -1, "", -2, "AutoManaged", -2, savePath, False, -2, "Default", "Default", "", "", "", [""], -1, False)
+    # formatted parameters object for nested json
+    paramString = json.dumps(paramObject.__dict__)
+    paramDict = json.loads(paramString)
+
+    jsonObject = rssObject(None, feeds, "Anime", True, "", 0, "", mustContain, mustNotContain, [], 0, savePath, False, None, "", False)
+    # formatted json object for the first part of the json output
     jsonString = json.dumps(jsonObject.__dict__)
     jsonDict = json.loads(jsonString)
+    # add the nested parameters object to the main json object
+    jsonDict["torrentParams"] = paramDict
     jsonFormatted = json.dumps(jsonDict, indent=4, sort_keys=True)
-    print(jsonFormatted)
+
+    # output to our json file
     ourFile = open("rules.json", "w")
-    ourFile.write(f'"{nameOfShow}":')
+    ourFile.write(f'"{nameOfShow}": ')
     ourFile.write(jsonFormatted)
     ourFile.close()
 
